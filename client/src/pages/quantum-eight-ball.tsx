@@ -13,6 +13,14 @@ const QuantumEightBall = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState('yearly');
   const [showSuccess, setShowSuccess] = useState(false);
+  
+  // Premium Experience States
+  const [premiumEffects, setPremiumEffects] = useState({
+    showQuantumTunnel: false,
+    showDimensionalRift: false,
+    showCosmicEnergyBurst: false,
+    showMultiverseAlignment: false
+  });
 
   const quantumAnswers = [
     "Your entangled other says: YES! 🌟",
@@ -90,6 +98,28 @@ const QuantumEightBall = () => {
     }
   };
 
+  const resetExperience = () => {
+    // Clear all stored data
+    localStorage.removeItem('quantumPremium');
+    localStorage.removeItem('freeQuestionsLeft');
+    localStorage.removeItem('lastReset');
+    
+    // Reset states
+    setIsPremium(false);
+    setFreeQuestionsLeft(3);
+    setAnswer('');
+    setIsShaking(false);
+    setIsRevealing(false);
+    setShowUpgradeModal(false);
+    setShowSuccess(false);
+    setPremiumEffects({
+      showQuantumTunnel: false,
+      showDimensionalRift: false,
+      showCosmicEnergyBurst: false,
+      showMultiverseAlignment: false
+    });
+  };
+
   const handleShake = () => {
     if (isShaking) return;
     
@@ -110,6 +140,27 @@ const QuantumEightBall = () => {
       localStorage.setItem('freeQuestionsLeft', newCount.toString());
     }
 
+    // Premium experience with special effects
+    if (isPremium) {
+      // Trigger premium quantum tunnel effect
+      setPremiumEffects(prev => ({ ...prev, showQuantumTunnel: true }));
+      
+      // Add sound effect simulation
+      navigator.vibrate && navigator.vibrate([100, 50, 100, 50, 200]);
+      
+      setTimeout(() => {
+        setPremiumEffects(prev => ({ ...prev, showDimensionalRift: true }));
+      }, 500);
+      
+      setTimeout(() => {
+        setPremiumEffects(prev => ({ ...prev, showCosmicEnergyBurst: true }));
+      }, 1000);
+      
+      setTimeout(() => {
+        setPremiumEffects(prev => ({ ...prev, showMultiverseAlignment: true }));
+      }, 1500);
+    }
+
     // Simulate quantum calculation delay
     setTimeout(() => {
       const answerPool = isPremium ? [...quantumAnswers, ...premiumAnswers] : quantumAnswers;
@@ -117,6 +168,18 @@ const QuantumEightBall = () => {
       setAnswer(randomAnswer);
       setIsShaking(false);
       setIsRevealing(true);
+      
+      // Reset premium effects after answer is revealed
+      if (isPremium) {
+        setTimeout(() => {
+          setPremiumEffects({
+            showQuantumTunnel: false,
+            showDimensionalRift: false,
+            showCosmicEnergyBurst: false,
+            showMultiverseAlignment: false
+          });
+        }, 2000);
+      }
 
       // Show upgrade modal after 2nd question for engagement
       if (!isPremium && freeQuestionsLeft === 1) {
@@ -124,7 +187,7 @@ const QuantumEightBall = () => {
           setShowUpgradeModal(true);
         }, 3000);
       }
-    }, 2000);
+    }, isPremium ? 3000 : 2000);
   };
 
   const handleSquarePayment = async (plan: string) => {
@@ -176,8 +239,108 @@ const QuantumEightBall = () => {
         ))}
       </div>
 
+      {/* PREMIUM QUANTUM EFFECTS - All the bells and whistles! */}
+      {isPremium && (
+        <>
+          {/* Quantum Tunnel Effect */}
+          {premiumEffects.showQuantumTunnel && (
+            <div className="fixed inset-0 pointer-events-none z-30">
+              <div className="absolute inset-0 bg-gradient-conic from-purple-500 via-cyan-500 to-purple-500 opacity-20 animate-spin"></div>
+              <div className="absolute inset-0 bg-gradient-radial from-transparent via-cyan-500/10 to-purple-900/30 animate-pulse"></div>
+              {Array.from({ length: 50 }, (_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-1 h-1 bg-white rounded-full animate-ping"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${Math.random() * 2}s`,
+                    animationDuration: `${0.5 + Math.random()}s`
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Dimensional Rift */}
+          {premiumEffects.showDimensionalRift && (
+            <div className="fixed inset-0 pointer-events-none z-40">
+              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 border-4 border-yellow-400 rounded-full animate-pulse opacity-60">
+                <div className="absolute inset-4 border-2 border-orange-500 rounded-full animate-spin-slow"></div>
+                <div className="absolute inset-8 border border-yellow-300 rounded-full animate-spin-reverse"></div>
+                <div className="absolute inset-12 border border-orange-300 rounded-full animate-spin-slow"></div>
+              </div>
+            </div>
+          )}
+
+          {/* Cosmic Energy Burst */}
+          {premiumEffects.showCosmicEnergyBurst && (
+            <div className="fixed inset-0 pointer-events-none z-50">
+              {Array.from({ length: 20 }, (_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-2 h-16 bg-gradient-to-t from-yellow-400 to-orange-500 rounded-full animate-ping opacity-80"
+                  style={{
+                    left: '50%',
+                    top: '50%',
+                    transform: `translate(-50%, -50%) rotate(${i * 18}deg)`,
+                    transformOrigin: '50% 200px',
+                    animationDelay: `${i * 0.1}s`
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Multiverse Alignment */}
+          {premiumEffects.showMultiverseAlignment && (
+            <div className="fixed inset-0 pointer-events-none z-60">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-900/30 via-transparent to-cyan-900/30 animate-pulse"></div>
+              <div className="absolute top-0 left-0 w-full h-full">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <div
+                    key={i}
+                    className="absolute w-32 h-32 border-2 border-yellow-300 rounded-full opacity-30 animate-pulse"
+                    style={{
+                      left: `${20 + (i * 60) % 80}%`,
+                      top: `${10 + (i * 70) % 80}%`,
+                      animationDelay: `${i * 0.2}s`,
+                      animationDuration: `${2 + Math.random()}s`
+                    }}
+                  />
+                ))}
+              </div>
+              {/* Floating mystical symbols */}
+              <div className="absolute inset-0">
+                {['✨', '🌟', '⭐', '🔮', '🌙', '💫', '⚡', '🚀'].map((symbol, i) => (
+                  <div
+                    key={i}
+                    className="absolute text-4xl animate-bounce opacity-70"
+                    style={{
+                      left: `${10 + i * 11}%`,
+                      top: `${15 + (i * 20) % 70}%`,
+                      animationDelay: `${i * 0.3}s`,
+                      color: i % 2 === 0 ? '#fbbf24' : '#06b6d4'
+                    }}
+                  >
+                    {symbol}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Premium Audio Visual Feedback */}
+          {(premiumEffects.showQuantumTunnel || premiumEffects.showDimensionalRift) && (
+            <div className="fixed top-4 left-4 z-70 bg-gradient-to-r from-yellow-500 to-orange-500 text-black px-6 py-3 rounded-full font-bold text-sm animate-pulse">
+              🌌 PREMIUM QUANTUM EXPERIENCE ACTIVATED
+            </div>
+          )}
+        </>
+      )}
+
       {/* Premium Status Bar */}
-      <div className="fixed top-4 right-4 z-20">
+      <div className="fixed top-4 right-4 z-20 flex gap-2">
         {isPremium ? (
           <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-black px-4 py-2 rounded-full font-bold text-sm">
             👑 PREMIUM ACTIVE
@@ -187,6 +350,15 @@ const QuantumEightBall = () => {
             🆓 {freeQuestionsLeft} questions left
           </div>
         )}
+        
+        {/* Reset Button */}
+        <button
+          onClick={resetExperience}
+          className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-2 rounded-full font-bold text-xs hover:scale-105 transition-all duration-200"
+          title="Reset Experience"
+        >
+          🔄 RESET
+        </button>
       </div>
 
       {/* Success Notification */}
