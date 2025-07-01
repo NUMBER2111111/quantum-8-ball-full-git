@@ -110,9 +110,42 @@ const QuantumEightBall = () => {
 
     // Simulate quantum calculation delay
     setTimeout(() => {
-      const answerPool = isPremium ? [...quantumAnswers, ...premiumAnswers] : quantumAnswers;
-      const randomAnswer = answerPool[Math.floor(Math.random() * answerPool.length)];
-      setAnswer(randomAnswer);
+      let answerPool;
+      let selectedAnswer;
+      
+      if (isPremium) {
+        // Premium users get access to all answers
+        answerPool = [...quantumAnswers, ...premiumAnswers];
+        selectedAnswer = answerPool[Math.floor(Math.random() * answerPool.length)];
+      } else {
+        // Free users occasionally get a premium answer as a teaser (20% chance)
+        const shouldShowPremiumTeaser = Math.random() < 0.2;
+        
+        if (shouldShowPremiumTeaser) {
+          // Select one premium answer as a teaser
+          const premiumTeaser = premiumAnswers[Math.floor(Math.random() * premiumAnswers.length)];
+          selectedAnswer = `🎁 PREMIUM PREVIEW: ${premiumTeaser}`;
+          
+          // Show a brief notification about the premium preview
+          setTimeout(() => {
+            if (!isPremium) {
+              const notification = document.createElement('div');
+              notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-black px-4 py-2 rounded-full font-bold text-sm z-50 transition-all duration-300';
+              notification.textContent = '✨ You got a premium preview! Upgrade for more!';
+              document.body.appendChild(notification);
+              
+              setTimeout(() => {
+                notification.remove();
+              }, 4000);
+            }
+          }, 1500);
+        } else {
+          // Regular free answers
+          selectedAnswer = quantumAnswers[Math.floor(Math.random() * quantumAnswers.length)];
+        }
+      }
+      
+      setAnswer(selectedAnswer);
       setIsShaking(false);
       setIsRevealing(true);
 
@@ -202,7 +235,7 @@ const QuantumEightBall = () => {
             QUANTUM 8-BALL
           </h1>
           <p className="text-cyan-300 text-lg md:text-xl mb-2">In contact with your entangled other</p>
-          <p className="text-purple-300 text-md md:text-lg">Watch them throw down truth bombs!</p>
+          <p className="text-purple-300 text-md md:text-lg">and they are throwin down truth bombs!</p>
         </div>
 
         {/* Main Interactive Ball */}

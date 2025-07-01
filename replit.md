@@ -90,6 +90,7 @@ This is a full-stack TypeScript application featuring a quantum-themed magic eig
 ## Changelog
 
 - July 01, 2025. Initial setup
+- July 01, 2025. Enhanced freemium model: Added premium preview feature (20% chance for free users to get premium answers), updated splash text to more casual tone
 
 ## User Preferences
 
