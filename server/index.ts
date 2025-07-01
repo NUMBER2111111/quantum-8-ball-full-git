@@ -3,8 +3,40 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+
+// Security middleware
+app.use(express.json({ limit: '10mb' })); // Limit request size
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
+// Rate limiting for API routes
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+app.use('/api', (req, res, next) => {
+  const clientId = req.ip || 'unknown';
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000; // 15 minutes
+  const maxRequests = 100; // Max requests per window
+  
+  const clientData = rateLimitMap.get(clientId);
+  
+  if (!clientData || now > clientData.resetTime) {
+    rateLimitMap.set(clientId, { count: 1, resetTime: now + windowMs });
+    next();
+  } else if (clientData.count < maxRequests) {
+    clientData.count++;
+    next();
+  } else {
+    res.status(429).json({ error: 'Too many requests' });
+  }
+});
 
 app.use((req, res, next) => {
   const start = Date.now();
