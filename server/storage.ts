@@ -9,6 +9,8 @@ import {
   type Usage,
   type InsertUsage
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -26,103 +28,114 @@ export interface IStorage {
   incrementQuestionCount(userId: number, isPremium: boolean): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private subscriptions: Map<number, Subscription>;
-  private usage: Map<string, Usage>; // key: `${userId}-${dateString}`
-  private currentUserId: number;
-  private currentSubscriptionId: number;
-  private currentUsageId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.subscriptions = new Map();
-    this.usage = new Map();
-    this.currentUserId = 1;
-    this.currentSubscriptionId = 1;
-    this.currentUsageId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
   async createSubscription(insertSubscription: InsertSubscription): Promise<Subscription> {
-    const id = this.currentSubscriptionId++;
-    const subscription: Subscription = { ...insertSubscription, id };
-    this.subscriptions.set(id, subscription);
+    const [subscription] = await db
+      .insert(subscriptions)
+      .values(insertSubscription)
+      .returning();
     return subscription;
   }
 
   async getActiveSubscription(userId: number): Promise<Subscription | undefined> {
-    return Array.from(this.subscriptions.values()).find(
-      (sub) => sub.userId === userId && sub.status === 'active' && 
-      new Date(sub.endDate) > new Date()
-    );
+    const [subscription] = await db
+      .select()
+      .from(subscriptions)
+      .where(
+        and(
+          eq(subscriptions.userId, userId),
+          eq(subscriptions.status, 'active')
+        )
+      );
+    
+    // Check if subscription is still valid (not expired)
+    if (subscription && new Date(subscription.endDate) > new Date()) {
+      return subscription;
+    }
+    
+    return undefined;
   }
 
   async updateSubscriptionStatus(squareSubscriptionId: string, status: string): Promise<void> {
-    const subscription = Array.from(this.subscriptions.values()).find(
-      (sub) => sub.squareSubscriptionId === squareSubscriptionId
-    );
-    
-    if (subscription) {
-      subscription.status = status;
-      this.subscriptions.set(subscription.id, subscription);
-    }
+    await db
+      .update(subscriptions)
+      .set({ status })
+      .where(eq(subscriptions.squareSubscriptionId, squareSubscriptionId));
   }
 
   async trackUsage(insertUsage: InsertUsage): Promise<Usage> {
-    const id = this.currentUsageId++;
-    const usage: Usage = { ...insertUsage, id };
-    const key = `${usage.userId}-${usage.date.toDateString()}`;
-    this.usage.set(key, usage);
+    const [usage] = await db
+      .insert(usageTracking)
+      .values(insertUsage)
+      .returning();
     return usage;
   }
 
   async getTodayUsage(userId: number, date: Date): Promise<Usage | undefined> {
-    const key = `${userId}-${date.toDateString()}`;
-    return this.usage.get(key);
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+    
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const [usage] = await db
+      .select()
+      .from(usageTracking)
+      .where(
+        and(
+          eq(usageTracking.userId, userId),
+          eq(usageTracking.date, startOfDay)
+        )
+      );
+    
+    return usage || undefined;
   }
 
   async incrementQuestionCount(userId: number, isPremium: boolean): Promise<void> {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const key = `${userId}-${today.toDateString()}`;
     
-    let usage = this.usage.get(key);
+    const existingUsage = await this.getTodayUsage(userId, today);
     
-    if (!usage) {
-      // Create new usage record for today
-      const id = this.currentUsageId++;
-      usage = {
-        id,
-        userId,
-        date: today,
-        questionsUsed: 1,
-        isPremium
-      };
+    if (existingUsage) {
+      // Update existing usage
+      await db
+        .update(usageTracking)
+        .set({ 
+          questionsUsed: existingUsage.questionsUsed + 1,
+          isPremium 
+        })
+        .where(eq(usageTracking.id, existingUsage.id));
     } else {
-      // Increment existing usage
-      usage.questionsUsed++;
-      usage.isPremium = isPremium;
+      // Create new usage record for today
+      await db
+        .insert(usageTracking)
+        .values({
+          userId,
+          date: today,
+          questionsUsed: 1,
+          isPremium
+        });
     }
-    
-    this.usage.set(key, usage);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

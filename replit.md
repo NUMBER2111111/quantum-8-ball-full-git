@@ -15,9 +15,10 @@ This is a full-stack TypeScript application featuring a quantum-themed magic eig
 
 ### Backend Architecture
 - **Framework**: Express.js with TypeScript
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: PostgreSQL with Drizzle ORM (DatabaseStorage implementation)
 - **Session Management**: Connect-pg-simple for PostgreSQL session storage
 - **API Structure**: RESTful endpoints for subscription and usage management
+- **Storage Layer**: Database-backed storage using Neon PostgreSQL
 
 ### Database Design
 - **ORM**: Drizzle with PostgreSQL dialect
@@ -35,7 +36,7 @@ This is a full-stack TypeScript application featuring a quantum-themed magic eig
 ### Backend Services
 1. **Subscription Management**: Create and manage user subscriptions with Square integration support
 2. **Usage Tracking**: Monitor daily question usage for freemium limits
-3. **Memory Storage**: In-memory storage implementation for development/testing
+3. **Database Storage**: PostgreSQL-backed persistent storage for production use
 4. **API Routes**: RESTful endpoints for subscription and usage operations
 
 ### Database Schema
@@ -91,6 +92,7 @@ This is a full-stack TypeScript application featuring a quantum-themed magic eig
 
 - July 01, 2025. Initial setup
 - July 01, 2025. Enhanced freemium model: Added premium preview feature (20% chance for free users to get premium answers), updated splash text to more casual tone
+- July 01, 2025. Database integration: Migrated from MemStorage to DatabaseStorage with PostgreSQL backend for persistent data storage
 
 ## User Preferences
 
