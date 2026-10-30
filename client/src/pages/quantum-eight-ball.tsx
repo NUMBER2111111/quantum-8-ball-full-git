@@ -71,11 +71,8 @@ const QuantumEightBall = () => {
     }));
     setParticles(newParticles);
 
-    // Check for existing premium status
-    const savedPremium = localStorage.getItem('quantumPremium');
-    if (savedPremium === 'true') {
-      setIsPremium(true);
-    }
+    // Premium is deliberately disabled until verified server-side entitlement exists.
+    localStorage.removeItem('quantumPremium');
 
     // Load free questions count
     const savedQuestions = localStorage.getItem('freeQuestionsLeft');
@@ -190,29 +187,11 @@ const QuantumEightBall = () => {
     }, isPremium ? 3000 : 2000);
   };
 
-  const handleSquarePayment = async (plan: string) => {
-    try {
-      // Show payment processing modal
-      setShowPaymentModal(true);
-      
-      // In production, this would integrate with Square Web Payments SDK
-      // For now, simulate the payment process
-      setTimeout(() => {
-        setShowPaymentModal(false);
-        setIsPremium(true);
-        setFreeQuestionsLeft(999); // Unlimited
-        localStorage.setItem('quantumPremium', 'true');
-        setShowUpgradeModal(false);
-        setShowSuccess(true);
-        
-        setTimeout(() => setShowSuccess(false), 3000);
-      }, 2000);
-      
-    } catch (error) {
-      console.error('Payment failed:', error);
-      setShowPaymentModal(false);
-      alert('Payment failed. Please try again.');
-    }
+  const handleSquarePayment = async (_plan: string) => {
+    // Fail closed until a verified payment backend is connected.
+    // No charge is attempted and premium access cannot be granted here.
+    setShowPaymentModal(false);
+    window.alert("Checkout is not connected yet. No charge was made.");
   };
 
   const switchPlan = (plan: string) => {
